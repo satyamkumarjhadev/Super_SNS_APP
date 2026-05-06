@@ -9,7 +9,7 @@ class HelpSupportScreen extends StatelessWidget {
   Future<void> _openEmail() async {
     final Uri emailLaunchUri = Uri(
       scheme: 'mailto',
-      path: 'khujoapp@gmail.com',
+      path: 'supersns360@gmail.com',
       queryParameters: {'subject': 'Hello Dost App Support'},
     );
     if (!await launchUrl(emailLaunchUri)) {
@@ -19,7 +19,7 @@ class HelpSupportScreen extends StatelessWidget {
 
   // Open phone dialer
   Future<void> _callNumber() async {
-    final Uri phoneLaunchUri = Uri(scheme: 'tel', path: '+919242925400');
+    final Uri phoneLaunchUri = Uri(scheme: 'tel', path: '+917091316444');
     if (!await launchUrl(phoneLaunchUri)) {
       throw Exception('Could not launch phone dialer');
     }
@@ -49,7 +49,7 @@ class HelpSupportScreen extends StatelessWidget {
                   'Email Support',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('khujoapp@gmail.com'),
+                subtitle: const Text('supersns360@gmail.com'),
                 onTap: _openEmail,
               ),
             ),
@@ -62,7 +62,7 @@ class HelpSupportScreen extends StatelessWidget {
                   'Call Support',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('+91 9242925400'),
+                subtitle: const Text('+91 7091316444'),
                 onTap: _callNumber,
               ),
             ),
