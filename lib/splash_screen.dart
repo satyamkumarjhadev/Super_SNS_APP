@@ -92,8 +92,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
         );
         NotificationService.handlePendingNavigation();
       } else if (userType == "Service Provider") {
-        final sub =
-            userData?['subscription'] as Map<String, dynamic>? ?? {};
+        final sub = userData?['subscription'] as Map<String, dynamic>? ?? {};
         final subStatus = sub['status'] as String? ?? 'inactive';
         final introPaid = sub['introPaid'] as bool? ?? false;
         final phone = userData?['phoneNumber'] as String? ?? '';
@@ -142,13 +141,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
-              'assets/images/applogo2.png',
+              'assets/images/applogo.png',
               width: 320.w,
               fit: BoxFit.contain,
             ),
             SizedBox(height: 8.h),
             Text(
-              "Khujo",
+              "Super SNS",
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 35.sp,

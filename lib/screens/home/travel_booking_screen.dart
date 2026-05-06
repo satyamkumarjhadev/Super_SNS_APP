@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -34,7 +35,25 @@ class _TravelBookingScreenState extends ConsumerState<TravelBookingScreen> {
     } else {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: 8.w),
-        child: Image.network(path, height: height),
+        child: CachedNetworkImage(
+          imageUrl: path,
+          height: height ?? 40.h,
+          fit: BoxFit.contain,
+          placeholder: (context, url) => SizedBox(
+            height: 40.h,
+            child: Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppConstants.primaryColor,
+              ),
+            ),
+          ),
+          errorWidget: (context, url, error) => Icon(
+            Icons.image_not_supported_outlined,
+            color: Colors.grey,
+            size: 32.sp,
+          ),
+        ),
       );
     }
   }

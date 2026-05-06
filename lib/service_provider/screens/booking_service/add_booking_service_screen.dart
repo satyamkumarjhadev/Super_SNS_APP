@@ -49,7 +49,12 @@ class _AddBookingServiceScreenState
 
   Future<void> pickImage() async {
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 50,
+        maxWidth: 1080, // cap resolution to FHD width
+        maxHeight: 1080,
+      );
       if (picked != null) {
         setState(() {
           selectedImage = File(picked.path);

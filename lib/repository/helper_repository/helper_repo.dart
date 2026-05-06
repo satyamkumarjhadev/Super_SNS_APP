@@ -4,7 +4,7 @@ class HelperRepoServices {
   // Privacy Policy
   static Future<void> openPrivacyPolicy() async {
     final Uri url = Uri.parse(
-      "https://privacy.creatorsmind.co.in/khujo-app-privacy-policy/",
+      "https://privacy.creatorsmind.co.in/super-sns-app-privacy-policy/",
     );
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       throw Exception('Could not launch $url');
@@ -14,7 +14,7 @@ class HelperRepoServices {
   // Terms & Conditions
   static Future<void> openTermsAndConditions() async {
     final Uri url = Uri.parse(
-      "https://www.termsfeed.com/live/23b43d7d-1797-4bf2-b155-eb740f6e6f6c",
+      "https://privacy.creatorsmind.co.in/terms-and-conditions-for-super-sns/",
     );
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       throw Exception('Could not launch $url');

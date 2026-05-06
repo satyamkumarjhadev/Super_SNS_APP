@@ -3,6 +3,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/firebase_options.dart';
 import 'package:khujo_app/screens/subscription/sp_subscription_screen.dart';
 import 'package:khujo_app/services/notifiction_service.dart';
@@ -37,10 +39,14 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
-        title: 'Khujo App',
+        title: 'Super SNS',
         theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppConstants.primaryColor,
+          ),
+          textTheme: GoogleFonts.poppinsTextTheme(), // ← add this
         ),
+
         home: SplashScreen(),
       ),
     );

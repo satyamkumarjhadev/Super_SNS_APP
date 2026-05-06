@@ -57,11 +57,11 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAr5WfxV0BQ08ZjkOswTpqIpMOchL5AZj8',
-    appId: '1:422163263380:android:c1c5e3b5993eee356de981',
-    messagingSenderId: '422163263380',
-    projectId: 'khujo-app',
-    storageBucket: 'khujo-app.firebasestorage.app',
+    apiKey: 'AIzaSyDMzkxl8Qt5cr3sCCrZHdBimXMn4nsQJ90',
+    appId: '1:693764500695:android:d0c5a0d6a9ac75937e5492',
+    messagingSenderId: '693764500695',
+    projectId: 'super-sns',
+    storageBucket: 'super-sns.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

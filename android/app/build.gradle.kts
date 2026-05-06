@@ -19,7 +19,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.khujoapp"  
+    namespace = "in.supersns.app"  
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -35,7 +35,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.khujoapp"
+        applicationId = "in.supersns.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -47,9 +47,9 @@ android {
     signingConfigs {
         create("release") {
            storeFile = file("key.jks")   // Keystore file in android/app/
-            storePassword = "khujo@2020"      // Keystore password
+            storePassword = "supersns@2020"      // Keystore password
             keyAlias = "upload"                  // Key alias
-            keyPassword = "khujo@2020"        // Key password
+            keyPassword = "supersns@2020"        // Key password
         }
     }
 

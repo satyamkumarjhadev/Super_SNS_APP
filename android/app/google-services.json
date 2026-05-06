@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "422163263380",
-    "project_id": "khujo-app",
-    "storage_bucket": "khujo-app.firebasestorage.app"
+    "project_number": "693764500695",
+    "project_id": "super-sns",
+    "storage_bucket": "super-sns.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:422163263380:android:c1c5e3b5993eee356de981",
+        "mobilesdk_app_id": "1:693764500695:android:d0c5a0d6a9ac75937e5492",
         "android_client_info": {
-          "package_name": "com.khujoapp"
+          "package_name": "in.supersns.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAr5WfxV0BQ08ZjkOswTpqIpMOchL5AZj8"
+          "current_key": "AIzaSyDMzkxl8Qt5cr3sCCrZHdBimXMn4nsQJ90"
         }
       ],
       "services": {

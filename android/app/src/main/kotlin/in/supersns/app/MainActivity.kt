@@ -1,4 +1,4 @@
-package com.khujoapp
+package `in`.supersns.app
 
 import io.flutter.embedding.android.FlutterActivity
 

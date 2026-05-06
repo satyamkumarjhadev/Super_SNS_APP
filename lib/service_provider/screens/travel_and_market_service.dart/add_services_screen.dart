@@ -38,7 +38,12 @@ class _AddServicesScreenState extends ConsumerState<AddServicesScreen> {
 
   // Pick Image
   Future<void> _pickImage() async {
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 50,
+      maxWidth: 1080,
+      maxHeight: 1080,
+    );
     if (picked != null) {
       setState(() {
         _selectedImage = File(picked.path);

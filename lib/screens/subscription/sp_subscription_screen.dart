@@ -144,7 +144,7 @@ class _SPSubscriptionScreenState extends State<SPSubscriptionScreen> {
                   // Logo
                   Center(
                     child: Image.asset(
-                      'assets/images/applogo2.png',
+                      'assets/images/applogo.png',
                       height: 70.h,
                       fit: BoxFit.contain,
                     ),
