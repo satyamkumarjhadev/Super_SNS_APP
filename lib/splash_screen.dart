@@ -136,18 +136,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       body: Container(
         height: 1.sh,
         width: 1.sw,
-        color: AppConstants.primaryColor,
+        color: Colors.white,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
               'assets/images/applogo.png',
-              width: 320.w,
+              width: 250.w,
               fit: BoxFit.contain,
             ),
             SizedBox(height: 8.h),
             Text(
-              "Super SNS",
+              "SuperSnS",
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 35.sp,

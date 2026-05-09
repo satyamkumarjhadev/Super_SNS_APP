@@ -197,9 +197,7 @@ class _EditBookingServiceState extends ConsumerState<EditBookingService> {
     final currentUserAsync = ref.watch(userDataProvider(currentUserId));
 
     // Booking Service Categories
-    final bookingServiceCategoriesAsync = ref.watch(
-      allBookingServiceCategoriesListProvider,
-    );
+    final bookingServiceCategoriesAsync = ref.watch(allCategoriesListProvider);
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: customAppBar("Edit Service"),

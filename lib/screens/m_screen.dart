@@ -6,12 +6,10 @@ import 'package:iconsax/iconsax.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/provider/user_provider.dart';
 import 'package:khujo_app/screens/Wishlist/wishlist_mscreen.dart';
-import 'package:khujo_app/screens/Wishlist/travel_wishlist_widget.dart';
 import 'package:khujo_app/screens/categories/categories_options_screen.dart';
-import 'package:khujo_app/screens/home/home_m_screen.dart';
-import 'package:khujo_app/screens/home/booking_service/booking_service_screen.dart';
+import 'package:khujo_app/screens/home/home_screen.dart';
+import 'package:khujo_app/screens/profile/bookings/bookings_mscreen.dart';
 import 'package:khujo_app/screens/nearby/nearby_mscreen.dart';
-import 'package:khujo_app/screens/nearby/travel_nearby_widget.dart';
 import 'package:khujo_app/screens/profile/profile_screen.dart';
 
 class MScreen extends ConsumerStatefulWidget {
@@ -39,19 +37,15 @@ class _MScreenState extends ConsumerState<MScreen> {
       loading: () => Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: Text(e.toString()))),
       data: (user) {
-        final favouriteIds = user?.favourites ?? [];
         final bookingFavourites = user?.bookingFavourites ?? [];
 
         /// 👇 Now navTabs is dynamic & correct
         List<Widget> navTabs = [
-          HomeMScreen(),
-          NearbyMscreen(),
+          Homecreen(),
+          BookingsMscreen(userData: user),
           CategoriesOptionsScreen(),
-          // WishlistScreen(favouriteIds),
-          WishlistMscreen(
-            favouriteIds: favouriteIds,
-            bookingFavourites: bookingFavourites,
-          ),
+
+          WishlistMscreen(bookingFavourites: bookingFavourites),
           ProfileScreen(),
         ];
 
@@ -60,23 +54,28 @@ class _MScreenState extends ConsumerState<MScreen> {
           bottomNavigationBar: BottomNavigationBar(
             items: [
               BottomNavigationBarItem(
-                icon: Icon(Icons.home, size: 27.sp),
+                icon: Icon(Iconsax.home, size: 25.sp),
+                activeIcon: Icon(Iconsax.home_25, size: 25.sp),
                 label: "Home",
               ),
               BottomNavigationBarItem(
-                icon: Icon(Iconsax.location5, size: 27.sp),
-                label: "Nearby",
+                icon: Icon(Iconsax.calendar, size: 25.sp),
+                activeIcon: Icon(Iconsax.calendar5, size: 25.sp),
+                label: "Bookings",
               ),
               BottomNavigationBarItem(
-                icon: Icon(Iconsax.category5, size: 27.sp),
+                icon: Icon(Iconsax.category, size: 25.sp),
+                activeIcon: Icon(Iconsax.category5, size: 25.sp),
                 label: "Categories",
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.favorite, size: 27.sp),
+                icon: Icon(Iconsax.heart, size: 25.sp),
+                activeIcon: Icon(Iconsax.heart5, size: 25.sp),
                 label: "Wishlist",
               ),
               BottomNavigationBarItem(
-                icon: Icon(Iconsax.profile_circle, size: 27.sp),
+                icon: Icon(Iconsax.user, size: 25.sp),
+                activeIcon: Icon(Iconsax.user, size: 25.sp),
                 label: "Profile",
               ),
             ],
@@ -84,7 +83,13 @@ class _MScreenState extends ConsumerState<MScreen> {
             backgroundColor: Colors.white,
             currentIndex: selectedIndex,
             selectedItemColor: AppConstants.primaryColor,
-            unselectedItemColor: const Color.fromARGB(255, 102, 102, 102),
+            unselectedItemColor: Colors.grey.shade400,
+            selectedLabelStyle: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 11.sp,
+            ),
+            unselectedLabelStyle: TextStyle(fontSize: 11.sp),
+            elevation: 12,
             onTap: onTaped,
           ),
         );

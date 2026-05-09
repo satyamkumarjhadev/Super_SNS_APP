@@ -190,9 +190,7 @@ class _AddBookingServiceScreenState
   Widget build(BuildContext context) {
     final currentUserId = FirebaseAuth.instance.currentUser!.uid;
     final currentUserAsync = ref.watch(userDataProvider(currentUserId));
-    final bookingServiceCategoriesAsync = ref.watch(
-      allBookingServiceCategoriesListProvider,
-    );
+    final bookingServiceCategoriesAsync = ref.watch(allCategoriesListProvider);
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: customAppBar("Add Service"),

@@ -39,12 +39,13 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
-        title: 'Super SNS',
+        title: 'SuperSnS',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
             seedColor: AppConstants.primaryColor,
           ),
           textTheme: GoogleFonts.poppinsTextTheme(), // ← add this
+          scaffoldBackgroundColor: AppConstants.scaffoldColor,
         ),
 
         home: SplashScreen(),

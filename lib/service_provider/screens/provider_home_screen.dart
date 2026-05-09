@@ -1,346 +1,252 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:intl/intl.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
-import 'package:khujo_app/provider/datas_provider.dart';
 import 'package:khujo_app/provider/user_provider.dart';
-import 'package:khujo_app/screens/categories/categories_options_screen.dart';
-import 'package:khujo_app/screens/helper_widgets/appbar_widget.dart';
 import 'package:khujo_app/screens/login/send_otp_screen.dart';
 import 'package:khujo_app/screens/profile/profile_screen.dart';
 import 'package:khujo_app/service_provider/screens/booking_service/add_booking_service_screen.dart';
 import 'package:khujo_app/service_provider/screens/booking_service/booking_service_widget.dart';
-import 'package:khujo_app/service_provider/screens/travel_and_market_service.dart/add_services_screen.dart';
-import 'package:khujo_app/service_provider/screens/travel_and_market_service.dart/edit_service_screen.dart';
-import 'package:khujo_app/service_provider/screens/travel_and_market_service.dart/travel_and_market_widget.dart';
 
-class ProviderHomeScreen extends ConsumerStatefulWidget {
+final currentUserId = FirebaseAuth.instance.currentUser!.uid;
+
+class ProviderHomeScreen extends ConsumerWidget {
   const ProviderHomeScreen({super.key});
 
   @override
-  ConsumerState<ProviderHomeScreen> createState() => _AddServicesScreenState();
-}
-
-class _AddServicesScreenState extends ConsumerState<ProviderHomeScreen> {
-  List<String> parentCategories = ["Booking Service", "Travel & Market"];
-  List<Widget> screens = [BookingServiceWidget(), TravelAndMarketWidget()];
-
-  int selectedIndex = 0;
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final currentUserData = ref.watch(userDataProvider(currentUserId));
+
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 247, 246, 246),
-      appBar: customAppBar("Services"),
-      floatingActionButton: FloatingActionButton(
+      backgroundColor: const Color(0xFFF7F6F6),
+      appBar: AppBar(
         backgroundColor: AppConstants.primaryColor,
-        onPressed: () {
-          // Show Bottom Sheets
-          showModalBottomSheet(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(10),
-                topRight: Radius.circular(10),
-              ),
-            ),
-            context: context,
-            builder: (context) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(height: 30),
-                  Text(
-                    "Select Category",
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w400),
-                  ),
-                  SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: GestureDetector(
-                      onTap: () {
-                        // Navigate to Booking Service Data
-                        Navigator.pop(context); // Close Bottom Sheet
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => AddBookingServiceScreen(),
-                          ),
-                        );
-                      },
-                      child: Card(
-                        elevation: 4,
-                        color: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-
-                          side: BorderSide(width: 1, color: Colors.grey),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          child: Row(
-                            spacing: 10,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Iconsax.book),
-                              Text(
-                                "Booking Service",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 6),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: GestureDetector(
-                      onTap: () async {
-                        // Navigate to Travel & Market Data
-                        Navigator.pop(context); // Close Bottom Sheet
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => AddServicesScreen(),
-                          ),
-                        );
-                      },
-                      child: Card(
-                        elevation: 4,
-                        color: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-
-                          side: BorderSide(width: 1, color: Colors.grey),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 15),
-                          child: Row(
-                            spacing: 10,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.travel_explore),
-                              Text(
-                                "Travel & Market",
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 60),
-                ],
-              );
-            },
-          );
-        },
-        child: Icon(Iconsax.add, color: Colors.white),
-      ),
-      body: Column(
-        children: [
-          SizedBox(height: 10.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(parentCategories.length, (index) {
-                var data = parentCategories[index];
-                final isSelecetd = selectedIndex == index;
-                return Flexible(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 7.w),
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedIndex = index;
-                        });
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isSelecetd
-                              ? AppConstants.primaryColor
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        height: 44.h,
-                        child: Center(
-                          child: Text(
-                            data,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 20.sp,
-                              color: isSelecetd ? Colors.white : Colors.black,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(
+          "My Services",
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 18.sp,
           ),
-          Expanded(child: screens[selectedIndex]),
-        ],
+        ),
+        centerTitle: true,
+        elevation: 0,
       ),
-      drawer: _drawarWidget(
-        ref: ref,
-        currentUserName: currentUserData.value?.name ?? "User",
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppConstants.primaryColor,
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => AddBookingServiceScreen()),
+        ),
+        icon: Icon(Iconsax.add, color: Colors.white, size: 20.sp),
+        label: Text(
+          "Add Service",
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+            fontSize: 13.sp,
+          ),
+        ),
+      ),
+      body: const BookingServiceWidget(),
+      drawer: currentUserData.when(
+        data: (user) => _DrawerWidget(
+          ref: ref,
+          currentUserName: user.name,
+        ),
+        loading: () => const SizedBox.shrink(),
+        error: (_, __) => const SizedBox.shrink(),
       ),
     );
   }
 }
 
-class _drawarWidget extends StatelessWidget {
+// ── Drawer ───────────────────────────────────────────────────────────────────
+class _DrawerWidget extends StatelessWidget {
   final WidgetRef ref;
   final String currentUserName;
-  const _drawarWidget({
-    super.key,
-    required this.ref,
-    required this.currentUserName,
-  });
+  const _DrawerWidget({required this.ref, required this.currentUserName});
 
   @override
   Widget build(BuildContext context) {
     return Drawer(
       backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(24.r),
+          bottomRight: Radius.circular(24.r),
+        ),
+      ),
       child: Column(
         children: [
+          // Header
           Container(
-            height: 230.h,
-            width: 1.sw,
-            decoration: BoxDecoration(color: AppConstants.primaryColor),
-
+            width: double.infinity,
+            padding: EdgeInsets.only(top: 50.h, bottom: 24.h),
+            decoration: BoxDecoration(
+              color: AppConstants.primaryColor,
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(24.r),
+                bottomLeft: Radius.circular(32.r),
+                bottomRight: Radius.circular(32.r),
+              ),
+            ),
             child: Column(
               children: [
-                SizedBox(height: 40.h),
-                Image.asset(
-                  "assets/images/user2.png",
-                  fit: BoxFit.cover,
-                  height: 130.h,
+                Container(
+                  width: 80.w,
+                  height: 80.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      "assets/images/user2.png",
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                 ),
+                SizedBox(height: 12.h),
                 Text(
                   currentUserName,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 23.sp,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                Container(
+                  padding:
+                      EdgeInsets.symmetric(horizontal: 12.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(20.r),
+                  ),
+                  child: Text(
+                    "Service Provider",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 10.h),
 
-          _buildSections(
-            icon: Icons.home,
+          SizedBox(height: 16.h),
+
+          _DrawerItem(
+            icon: Iconsax.home_2,
             title: "Home",
-            onTap: () {
-              Navigator.pop(context);
-            },
+            onTap: () => Navigator.pop(context),
           ),
-          SizedBox(height: 7.h),
-          _buildSections(
-            icon: Iconsax.profile_circle5,
+          _DrawerItem(
+            icon: Iconsax.profile_circle,
             title: "Profile",
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => ProfileScreen()),
-              );
-            },
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ProfileScreen()),
+            ),
           ),
-          SizedBox(height: 7.h),
-          _buildSections(
-            icon: Iconsax.add,
+          _DrawerItem(
+            icon: Iconsax.add_circle,
             title: "Add Service",
             onTap: () {
+              Navigator.pop(context);
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => AddServicesScreen()),
+                MaterialPageRoute(builder: (_) => AddBookingServiceScreen()),
               );
             },
           ),
-          SizedBox(height: 10.h),
-          Divider(thickness: 1, color: AppConstants.primaryColor),
-          SizedBox(height: 10.h),
-          _buildSections(
-            icon: Icons.logout,
+
+          const Spacer(),
+
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Divider(color: Colors.grey.shade200, thickness: 1),
+          ),
+
+          _DrawerItem(
+            icon: Iconsax.logout,
             title: "Logout",
+            iconColor: Colors.redAccent,
+            titleColor: Colors.redAccent,
             onTap: () async {
-              // Logout Logic
               try {
                 final logOutProvider = ref.read(authRepositoryProvider);
                 await logOutProvider.signOut();
+                if (!context.mounted) return;
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (_) => SendOtpScreen()),
                 );
               } catch (e) {
-                print("Error during signout user :  ${e.toString()}");
+                debugPrint("Error during signout: ${e.toString()}");
               }
             },
           ),
+
+          SizedBox(height: 24.h),
         ],
       ),
     );
   }
 }
 
-// Common/Helper Widget
-class _buildSections extends StatelessWidget {
+class _DrawerItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final VoidCallback onTap;
-  const _buildSections({
-    super.key,
+  final Color? iconColor;
+  final Color? titleColor;
+
+  const _DrawerItem({
     required this.icon,
     required this.title,
     required this.onTap,
+    this.iconColor,
+    this.titleColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 5.w),
-        child: Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8.r),
+    final color = iconColor ?? AppConstants.primaryColor;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 3.h),
+      child: ListTile(
+        onTap: onTap,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        leading: Container(
+          width: 38.w,
+          height: 38.w,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(10.r),
           ),
-          color: AppConstants.primaryColor,
-          child: Padding(
-            padding: EdgeInsets.only(top: 6.h, bottom: 6.h, left: 40.w),
-            child: Row(
-              children: [
-                Icon(icon, size: 23.sp, color: Colors.white),
-                SizedBox(width: 10.w),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
+          child: Icon(icon, color: color, size: 20.sp),
+        ),
+        title: Text(
+          title,
+          style: TextStyle(
+            fontSize: 15.sp,
+            fontWeight: FontWeight.w600,
+            color: titleColor ?? Colors.black87,
           ),
+        ),
+        trailing: Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 14.sp,
+          color: Colors.grey.shade400,
         ),
       ),
     );

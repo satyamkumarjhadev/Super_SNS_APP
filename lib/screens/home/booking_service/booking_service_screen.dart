@@ -1,16 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/provider/datas_provider.dart';
-import 'package:khujo_app/provider/user_provider.dart';
-import 'package:khujo_app/screens/categories/categories_options_screen.dart';
-import 'package:khujo_app/screens/helper_widgets/appbar_widget.dart';
 import 'package:khujo_app/screens/home/booking_service/booking_service_widget.dart';
-import 'package:khujo_app/screens/home/services_widget.dart';
-import 'package:khujo_app/screens/login/send_otp_screen.dart';
-import 'package:khujo_app/screens/profile/profile_screen.dart';
 
 class BookingServiceScreen extends ConsumerStatefulWidget {
   const BookingServiceScreen({super.key});
@@ -22,29 +16,22 @@ class BookingServiceScreen extends ConsumerStatefulWidget {
 
 class _BookingServiceScreenState extends ConsumerState<BookingServiceScreen> {
   int selectedIndex = 0;
-  String selectedCategory = "Salon";
-  List<String> imgPath = [
-    'assets/images/salon.png',
-    'assets/images/medicalstore.png',
-    'assets/images/doctor.png',
-  ];
+  String? selectedCategory;
+
   @override
   Widget build(BuildContext context) {
-    final allBookingServiceCategoriesAsync = ref.watch(
-      allBookingServiceCategoriesListProvider,
-    );
+    final allCategoriesAsync = ref.watch(allCategoriesListProvider);
 
     return Scaffold(
-      backgroundColor: const Color.fromARGB(255, 247, 246, 246),
-      body: allBookingServiceCategoriesAsync.when(
+      backgroundColor: const Color(0xFFF7F6F6),
+      body: allCategoriesAsync.when(
         data: (allCategoriesData) {
           if (allCategoriesData.isEmpty) {
-            return SizedBox();
+            return const Center(child: Text("No Categories Available"));
           }
 
-          final displayedCategories = allCategoriesData.length > 3
-              ? allCategoriesData.sublist(0, 3)
-              : allCategoriesData;
+          // Set default selected category on first load
+          selectedCategory ??= allCategoriesData.first.title;
 
           return SingleChildScrollView(
             child: Column(
@@ -53,21 +40,22 @@ class _BookingServiceScreenState extends ConsumerState<BookingServiceScreen> {
                 GridView.builder(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
-                    // childAspectRatio: 0.85,
+                    childAspectRatio: 0.9,
+                    crossAxisSpacing: 8.w,
+                    mainAxisSpacing: 8.h,
                   ),
-                  itemCount: displayedCategories.length,
+                  padding: EdgeInsets.symmetric(horizontal: 4.w),
+                  itemCount: allCategoriesData.length,
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
-                    var data = displayedCategories[index];
+                    final data = allCategoriesData[index];
                     final isSelected = selectedIndex == index;
                     return GestureDetector(
                       onTap: () {
                         setState(() {
-                          setState(() {
-                            selectedIndex = index;
-                            selectedCategory = data.title;
-                          });
+                          selectedIndex = index;
+                          selectedCategory = data.title;
                         });
                       },
                       child: Card(
@@ -77,29 +65,49 @@ class _BookingServiceScreenState extends ConsumerState<BookingServiceScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10.r),
                         ),
+                        elevation: isSelected ? 4 : 1,
                         child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 13.h),
+                          padding: EdgeInsets.all(8.r),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Expanded(
-                                child: Image.asset(
-                                  imgPath[index],
+                                child: CachedNetworkImage(
+                                  imageUrl: data.icon,
                                   fit: BoxFit.contain,
-                                ),
-                              ),
-                              Center(
-                                child: Text(
-                                  data.title,
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  style: TextStyle(
+                                  color: isSelected ? Colors.white : null,
+                                  colorBlendMode: isSelected
+                                      ? BlendMode.srcIn
+                                      : null,
+                                  placeholder: (_, __) => Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: isSelected
+                                          ? Colors.white
+                                          : AppConstants.primaryColor,
+                                    ),
+                                  ),
+                                  errorWidget: (_, __, ___) => Icon(
+                                    Icons.image_not_supported_outlined,
                                     color: isSelected
                                         ? Colors.white
-                                        : Colors.black,
-                                    fontSize: 16.sp,
-                                    fontWeight: FontWeight.w500,
+                                        : Colors.grey,
+                                    size: 24.sp,
                                   ),
+                                ),
+                              ),
+                              SizedBox(height: 5.h),
+                              Text(
+                                data.title,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : Colors.black87,
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -110,13 +118,16 @@ class _BookingServiceScreenState extends ConsumerState<BookingServiceScreen> {
                   },
                 ),
                 SizedBox(height: 20.h),
-                BookingServiceWidget(serviceCategoryName: selectedCategory),
+                if (selectedCategory != null)
+                  BookingServiceWidget(
+                    serviceCategoryName: selectedCategory!,
+                  ),
               ],
             ),
           );
         },
         error: (err, _) => Center(child: Text(err.toString())),
-        loading: () => Center(child: CircularProgressIndicator()),
+        loading: () => const Center(child: CircularProgressIndicator()),
       ),
     );
   }

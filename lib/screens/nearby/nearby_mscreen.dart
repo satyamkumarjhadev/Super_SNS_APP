@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/screens/helper_widgets/appbar_widget.dart';
 import 'package:khujo_app/screens/home/booking_service/booking_service_screen.dart';
-import 'package:khujo_app/screens/home/travel_booking_screen.dart';
 import 'package:khujo_app/screens/nearby/booking_nearby_widget.dart';
 import 'package:khujo_app/screens/nearby/travel_nearby_widget.dart';
 

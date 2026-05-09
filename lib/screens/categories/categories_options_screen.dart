@@ -1,13 +1,12 @@
-import 'dart:convert';
-
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/provider/datas_provider.dart';
 import 'package:khujo_app/screens/helper_widgets/appbar_widget.dart';
 import 'package:khujo_app/screens/categories/categories_full_list.dart';
-import 'package:khujo_app/screens/home/services_widget.dart';
 
 class CategoriesOptionsScreen extends ConsumerStatefulWidget {
   const CategoriesOptionsScreen({super.key});
@@ -19,24 +18,6 @@ class CategoriesOptionsScreen extends ConsumerStatefulWidget {
 
 class _CategoriesOptionsScreenState
     extends ConsumerState<CategoriesOptionsScreen> {
-  Widget _buildNetworkImage(String path, {double? height, Color? color}) {
-    if (path.startsWith('data:image')) {
-      final base64String = path.split(',').last;
-      return Image.memory(
-        base64Decode(base64String),
-        height: height,
-        color: color,
-        colorBlendMode: color != null ? BlendMode.srcIn : null,
-      );
-    } else {
-      return Image.network(
-        path,
-        height: height,
-        color: color,
-        colorBlendMode: color != null ? BlendMode.srcIn : null,
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,10 +61,20 @@ class _CategoriesOptionsScreenState
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildNetworkImage(
-                            data.logoPath,
+                          CachedNetworkImage(
+                            imageUrl: data.icon,
                             height: 43.h,
-                            // color: AppConstants.primaryColor,
+                            fit: BoxFit.contain,
+                            placeholder: (_, __) => Shimmer.fromColors(
+                              baseColor: Colors.grey.shade300,
+                              highlightColor: Colors.grey.shade100,
+                              child: Container(color: Colors.white),
+                            ),
+                            errorWidget: (_, __, ___) => Icon(
+                              Icons.image_not_supported_outlined,
+                              color: Colors.grey,
+                              size: 24.sp,
+                            ),
                           ),
                           SizedBox(height: 3.h),
                           Center(
@@ -93,8 +84,8 @@ class _CategoriesOptionsScreenState
                               maxLines: 2,
                               style: TextStyle(
                                 color: Colors.black,
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -108,7 +99,27 @@ class _CategoriesOptionsScreenState
           );
         },
         error: (err, _) => Center(child: Text(err.toString())),
-        loading: () => Center(child: CircularProgressIndicator()),
+        loading: () => Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+          child: GridView.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 6.w,
+              mainAxisSpacing: 6.h,
+            ),
+            itemCount: 9,
+            itemBuilder: (context, index) => Shimmer.fromColors(
+              baseColor: Colors.grey.shade300,
+              highlightColor: Colors.grey.shade100,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
