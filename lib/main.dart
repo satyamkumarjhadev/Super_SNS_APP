@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
-        title: 'SuperSnS',
+        title: AppConstants.appName,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(
             seedColor: AppConstants.primaryColor,

@@ -556,10 +556,13 @@ class _HomeMScreenState extends ConsumerState<Homecreen> {
                       ),
                     ),
                     // Right: Image
-                    Image.asset(
-                      'assets/images/applogo.png', // replace with a better image if you have one
-                      height: 110.h,
-                      fit: BoxFit.contain,
+                    ClipRRect(
+                      borderRadius: BorderRadiusGeometry.circular(10),
+                      child: Image.asset(
+                        'assets/images/applogo.png', // replace with a better image if you have one
+                        height: 110.h,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ],
                 ),
