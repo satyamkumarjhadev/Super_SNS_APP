@@ -10,7 +10,7 @@ import 'package:khujo_app/screens/subscription/sp_subscription_screen.dart';
 import 'package:khujo_app/services/notifiction_service.dart';
 import 'package:khujo_app/splash_screen.dart';
 
-// Global navigator key for handling notifications
+// Global navigator key for handling notification
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
