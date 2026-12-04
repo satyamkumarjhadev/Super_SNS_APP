@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:khujo_app/admin/admin_m_screen.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/provider/user_provider.dart';
 import 'package:khujo_app/screens/login/user_name_type.dart';
@@ -126,54 +127,24 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                               builder: (_) => const UserNameTypeScreen(),
                             ),
                           );
+                        } else if (userType == "Admin") {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => const AdminMScreen()),
+                          );
                         } else if (userType == "Customer") {
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(builder: (_) => const MScreen()),
                           );
                         } else {
-                          // Existing Service Provider — check subscription status
-                          final uid =
-                              FirebaseAuth.instance.currentUser?.uid ?? '';
-                          final doc = await FirebaseFirestore.instance
-                              .collection('users')
-                              .doc(uid)
-                              .get();
-                          final sub =
-                              doc.data()?['subscription']
-                                  as Map<String, dynamic>? ??
-                              {};
-                          final subStatus =
-                              sub['status'] as String? ?? 'inactive';
-                          final introPaid = sub['introPaid'] as bool? ?? false;
-                          final phone =
-                              doc.data()?['phoneNumber'] as String? ?? '';
-
-                          if (!mounted) return;
-
-                          if (subStatus == 'active') {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const ProviderMScreen(),
-                              ),
-                            );
-                          } else if (introPaid) {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    SPSubscriptionMandateScreen(phone: phone),
-                              ),
-                            );
-                          } else {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const SPSubscriptionScreen(),
-                              ),
-                            );
-                          }
+                          // Service Provider goes straight to ProviderMScreen
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ProviderMScreen(),
+                            ),
+                          );
                         }
                       } catch (e) {
                         if (!mounted) return;

@@ -313,3 +313,9 @@ final checkUserReviewProvider =
         bookingId: params.bookingId,
       );
     });
+
+// Admin: Stream of all bookings in the system
+final allBookingsProvider = StreamProvider<List<BookingModel>>((ref) {
+  final repo = ref.read(datasProviderRepository);
+  return repo.getAllBookings();
+});

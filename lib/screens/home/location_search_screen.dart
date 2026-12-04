@@ -53,21 +53,46 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
     });
   }
 
+  bool _isFetchingGPS = false;
   final LocationRepository locationRepo = LocationRepository();
+
   // Get Current Location
   Future<void> _useCurrentLocation(BuildContext context) async {
+    if (_isFetchingGPS) return;
+
+    setState(() {
+      _isFetchingGPS = true;
+    });
+
     try {
-      final userId = FirebaseAuth.instance.currentUser!.uid;
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        throw Exception("Please sign in first");
+      }
 
       // Save current location to Firestore
-      await locationRepo.saveUserAddress(userId);
-    
+      final address = await locationRepo.saveUserAddress(user.uid);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Location set: $address"),
+          backgroundColor: Colors.green,
+        ),
+      );
       Navigator.pop(context);
     } catch (e) {
-      print("Error getting current location: $e");
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Failed to get location: $e")));
+      debugPrint("Error getting current location: $e");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Failed to get location: $e")),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isFetchingGPS = false;
+        });
+      }
     }
   }
 
@@ -106,15 +131,24 @@ class _LocationSearchScreenState extends State<LocationSearchScreen> {
           ),
 
           ListTile(
-            leading: const Icon(Icons.my_location, color: Colors.deepPurple),
-            title: const Text(
-              "Use current location",
-              style: TextStyle(
+            leading: _isFetchingGPS
+                ? SizedBox(
+                    width: 20.w,
+                    height: 20.w,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.deepPurple,
+                    ),
+                  )
+                : const Icon(Icons.my_location, color: Colors.deepPurple),
+            title: Text(
+              _isFetchingGPS ? "Fetching current location..." : "Use current location",
+              style: const TextStyle(
                 color: Colors.deepPurple,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            onTap: () => _useCurrentLocation(context),
+            onTap: _isFetchingGPS ? null : () => _useCurrentLocation(context),
           ),
 
           // 🔶 Suggestions

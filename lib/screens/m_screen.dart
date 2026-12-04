@@ -6,10 +6,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/provider/user_provider.dart';
 import 'package:khujo_app/screens/Wishlist/wishlist_mscreen.dart';
-import 'package:khujo_app/screens/categories/categories_options_screen.dart';
 import 'package:khujo_app/screens/home/home_screen.dart';
 import 'package:khujo_app/screens/profile/bookings/bookings_mscreen.dart';
-import 'package:khujo_app/screens/nearby/nearby_mscreen.dart';
 import 'package:khujo_app/screens/profile/profile_screen.dart';
 
 class MScreen extends ConsumerStatefulWidget {
@@ -37,51 +35,45 @@ class _MScreenState extends ConsumerState<MScreen> {
       loading: () => Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (e, _) => Scaffold(body: Center(child: Text(e.toString()))),
       data: (user) {
-        final bookingFavourites = user?.bookingFavourites ?? [];
+        final bookingFavourites = user.bookingFavourites;
 
-        /// 👇 Now navTabs is dynamic & correct
         List<Widget> navTabs = [
-          Homecreen(),
+          const Homecreen(),
           BookingsMscreen(userData: user),
-          CategoriesOptionsScreen(),
-
           WishlistMscreen(bookingFavourites: bookingFavourites),
-          ProfileScreen(),
+          const ProfileScreen(),
         ];
 
+        final currentTab = selectedIndex >= navTabs.length ? 0 : selectedIndex;
+
         return Scaffold(
-          body: navTabs[selectedIndex],
+          body: navTabs[currentTab],
           bottomNavigationBar: BottomNavigationBar(
             items: [
               BottomNavigationBarItem(
-                icon: Icon(Iconsax.home, size: 25.sp),
-                activeIcon: Icon(Iconsax.home_25, size: 25.sp),
+                icon: Icon(Iconsax.home, size: 24.sp),
+                activeIcon: Icon(Iconsax.home_25, size: 24.sp),
                 label: "Home",
               ),
               BottomNavigationBarItem(
-                icon: Icon(Iconsax.calendar, size: 25.sp),
-                activeIcon: Icon(Iconsax.calendar5, size: 25.sp),
+                icon: Icon(Iconsax.calendar, size: 24.sp),
+                activeIcon: Icon(Iconsax.calendar5, size: 24.sp),
                 label: "Bookings",
               ),
               BottomNavigationBarItem(
-                icon: Icon(Iconsax.category, size: 25.sp),
-                activeIcon: Icon(Iconsax.category5, size: 25.sp),
-                label: "Categories",
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Iconsax.heart, size: 25.sp),
-                activeIcon: Icon(Iconsax.heart5, size: 25.sp),
+                icon: Icon(Iconsax.heart, size: 24.sp),
+                activeIcon: Icon(Iconsax.heart5, size: 24.sp),
                 label: "Wishlist",
               ),
               BottomNavigationBarItem(
-                icon: Icon(Iconsax.user, size: 25.sp),
-                activeIcon: Icon(Iconsax.user, size: 25.sp),
+                icon: Icon(Iconsax.user, size: 24.sp),
+                activeIcon: Icon(Iconsax.user, size: 24.sp),
                 label: "Profile",
               ),
             ],
             type: BottomNavigationBarType.fixed,
             backgroundColor: Colors.white,
-            currentIndex: selectedIndex,
+            currentIndex: currentTab,
             selectedItemColor: AppConstants.primaryColor,
             unselectedItemColor: Colors.grey.shade400,
             selectedLabelStyle: TextStyle(

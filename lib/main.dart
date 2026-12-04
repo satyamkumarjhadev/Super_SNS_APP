@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/firebase_options.dart';
-import 'package:khujo_app/screens/subscription/sp_subscription_screen.dart';
 import 'package:khujo_app/services/notifiction_service.dart';
 import 'package:khujo_app/splash_screen.dart';
 
@@ -53,3 +52,7 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
+
+// Email: admin@supersns.com
+// Password: Admin@123456 (ya AdminPassword@123)

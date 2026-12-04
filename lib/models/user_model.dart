@@ -73,6 +73,7 @@ class SubscriptionModel {
 class UserModel {
   final String uid;
   final String name;
+  final String email;
   final String phoneNumber;
   final String userType;
   final String userAddress;
@@ -93,9 +94,17 @@ class UserModel {
   // Subscription (only relevant for Service Providers)
   final SubscriptionModel subscription;
 
+  // Fields for Service Provider & Admin Approval
+  final List<String> serviceTypes;
+  final String serviceArea;
+  final String gstNumber;
+  final bool isApprovedByAdmin;
+  final String approvalStatus; // 'pending' | 'approved' | 'rejected'
+
   UserModel({
     required this.uid,
     required this.name,
+    this.email = '',
     required this.phoneNumber,
     required this.userType,
     required this.userAddress,
@@ -109,14 +118,22 @@ class UserModel {
     required this.favourites,
     required this.bookingFavourites,
     required this.subscription,
+    this.serviceTypes = const [],
+    this.serviceArea = '',
+    this.gstNumber = '',
+    this.isApprovedByAdmin = false,
+    this.approvalStatus = 'pending',
   });
 
   factory UserModel.fromDoc(Map<String, dynamic> doc, String docId) {
+    final type = doc['userType'] ?? '';
+    final bool defaultApproved = type == 'Customer' || type == 'Admin';
     return UserModel(
       uid: docId,
       name: doc['name'] ?? '',
+      email: doc['email'] ?? '',
       phoneNumber: doc['phoneNumber'] ?? '',
-      userType: doc['userType'] ?? '',
+      userType: type,
       userAddress: doc['userAddress'] ?? '',
       userImage: doc['userImage'] ?? '',
       isVerified: doc['isVerified'] ?? false,
@@ -136,12 +153,20 @@ class UserModel {
       subscription: SubscriptionModel.fromMap(
         Map<String, dynamic>.from(doc['subscription'] ?? {}),
       ),
+
+      // Provider & Admin fields
+      serviceTypes: List<String>.from(doc['serviceTypes'] ?? []),
+      serviceArea: doc['serviceArea'] ?? '',
+      gstNumber: doc['gstNumber'] ?? '',
+      isApprovedByAdmin: doc['isApprovedByAdmin'] ?? defaultApproved,
+      approvalStatus: doc['approvalStatus'] ?? (defaultApproved ? 'approved' : 'pending'),
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
       'name': name,
+      'email': email,
       'phoneNumber': phoneNumber,
       'userType': userType,
       'userAddress': userAddress,
@@ -161,6 +186,61 @@ class UserModel {
 
       // Subscription
       'subscription': subscription.toMap(),
+
+      // Provider & Admin fields
+      'serviceTypes': serviceTypes,
+      'serviceArea': serviceArea,
+      'gstNumber': gstNumber,
+      'isApprovedByAdmin': isApprovedByAdmin,
+      'approvalStatus': approvalStatus,
     };
+  }
+
+  UserModel copyWith({
+    String? uid,
+    String? name,
+    String? email,
+    String? phoneNumber,
+    String? userType,
+    String? userAddress,
+    String? userImage,
+    bool? isVerified,
+    List<String>? userRoles,
+    Timestamp? createdAt,
+    Timestamp? updatedAt,
+    double? lat,
+    double? lng,
+    List<String>? favourites,
+    List<String>? bookingFavourites,
+    SubscriptionModel? subscription,
+    List<String>? serviceTypes,
+    String? serviceArea,
+    String? gstNumber,
+    bool? isApprovedByAdmin,
+    String? approvalStatus,
+  }) {
+    return UserModel(
+      uid: uid ?? this.uid,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      userType: userType ?? this.userType,
+      userAddress: userAddress ?? this.userAddress,
+      userImage: userImage ?? this.userImage,
+      isVerified: isVerified ?? this.isVerified,
+      userRoles: userRoles ?? this.userRoles,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      favourites: favourites ?? this.favourites,
+      bookingFavourites: bookingFavourites ?? this.bookingFavourites,
+      subscription: subscription ?? this.subscription,
+      serviceTypes: serviceTypes ?? this.serviceTypes,
+      serviceArea: serviceArea ?? this.serviceArea,
+      gstNumber: gstNumber ?? this.gstNumber,
+      isApprovedByAdmin: isApprovedByAdmin ?? this.isApprovedByAdmin,
+      approvalStatus: approvalStatus ?? this.approvalStatus,
+    );
   }
 }

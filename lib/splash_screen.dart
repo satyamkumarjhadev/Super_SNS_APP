@@ -6,8 +6,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:khujo_app/admin/admin_m_screen.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
-import 'package:khujo_app/screens/login/send_otp_screen.dart';
+import 'package:khujo_app/screens/login/login_screen.dart';
+import 'package:khujo_app/screens/login/sp_pending_screen.dart';
 import 'package:khujo_app/screens/m_screen.dart';
 import 'package:khujo_app/screens/subscription/sp_subscription_mandate_screen.dart';
 import 'package:khujo_app/screens/subscription/sp_subscription_screen.dart';
@@ -36,12 +38,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final user = _auth.currentUser;
 
     if (user == null) {
-      // Show splash briefly for branding, then go to OTP screen
+      // Show splash briefly for branding, then go to Login screen
       await Future.delayed(const Duration(seconds: 1));
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SendOtpScreen()),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
       return;
     }
@@ -85,37 +87,35 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
       if (!mounted) return;
 
-      if (userType == "Customer") {
+      if (userType == "Admin") {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const AdminMScreen()),
+        );
+      } else if (userType == "Customer") {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const MScreen()),
         );
         NotificationService.handlePendingNavigation();
       } else if (userType == "Service Provider") {
-        final sub = userData?['subscription'] as Map<String, dynamic>? ?? {};
-        final subStatus = sub['status'] as String? ?? 'inactive';
-        final introPaid = sub['introPaid'] as bool? ?? false;
-        final phone = userData?['phoneNumber'] as String? ?? '';
+        final bool isApproved = userData?['isApprovedByAdmin'] ?? false;
+        final String approvalStatus = userData?['approvalStatus'] ?? 'pending';
 
-        if (subStatus == 'active') {
+        if (!isApproved || approvalStatus != 'approved') {
+          // Gated behind Admin approval
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (_) => ProviderMScreen()),
+            MaterialPageRoute(builder: (_) => const SpPendingApprovalScreen()),
           );
-        } else if (introPaid) {
-          // ₹8 already paid — skip to autopay setup page
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => SPSubscriptionMandateScreen(phone: phone),
-            ),
-          );
-        } else {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const SPSubscriptionScreen()),
-          );
+          return;
         }
+
+        // Direct access for Service Provider without mandatory subscription plan
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const ProviderMScreen()),
+        );
       } else {
         debugPrint("Invalid userType: $userType");
         throw Exception("Invalid user type");
@@ -125,7 +125,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SendOtpScreen()),
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
     }
   }

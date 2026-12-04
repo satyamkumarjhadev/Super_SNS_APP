@@ -53,10 +53,10 @@ class _UserNameTypeScreenState extends State<UserNameTypeScreen> {
             MaterialPageRoute(builder: (_) => MScreen()),
           );
         } else {
-          // New SP must pay ₹8 intro first
+          // Direct entry to Provider Dashboard
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (_) => SPSubscriptionScreen()),
+            MaterialPageRoute(builder: (_) => const ProviderMScreen()),
           );
         }
         setState(() {

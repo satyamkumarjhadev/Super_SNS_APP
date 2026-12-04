@@ -1,39 +1,86 @@
-const {onDocumentCreated} = require("firebase-functions/v2/firestore");
-const {onSchedule} = require("firebase-functions/v2/scheduler");
-const {onRequest} = require("firebase-functions/v2/https");
+const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { onRequest } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 admin.initializeApp();
 
 exports.sendNotificationOnCreate = onDocumentCreated("notifications/{notificationId}", async (event) => {
   const notification = event.data.data();
-  
-  const userDoc = await admin.firestore()
-    .collection("users")
-    .doc(notification.recipientId)
-    .get();
-    
-  const fcmToken = userDoc.data()?.fcmToken;
-  
-  if (!fcmToken) {
-    console.log("No FCM token for user:", notification.recipientId);
+  if (!notification) return;
+
+  const title = notification.title || "New Notification";
+  const body = notification.body || "";
+  const payloadData = {
+    complaintId: String(notification.complaintId || notification.bookingId || ""),
+    bookingId: String(notification.bookingId || ""),
+    type: String(notification.type || ""),
+  };
+
+  // Case 1: Multi-cast to Admin(s)
+  if (notification.recipientId === "admin") {
+    try {
+      const adminsSnapshot = await admin.firestore()
+        .collection("users")
+        .where("userType", "==", "Admin")
+        .get();
+
+      const tokens = [];
+      adminsSnapshot.forEach((doc) => {
+        const token = doc.data()?.fcmToken;
+        if (token && typeof token === "string" && token.trim().length > 0) {
+          tokens.push(token.trim());
+        }
+      });
+
+      if (tokens.length === 0) {
+        console.log("⚠️ No FCM tokens found for Admin users");
+        return;
+      }
+
+      for (const token of tokens) {
+        try {
+          await admin.messaging().send({
+            notification: { title, body },
+            data: payloadData,
+            token: token,
+          });
+        } catch (err) {
+          console.error("Failed to send notification to admin token:", err.message);
+        }
+      }
+      console.log(`✅ Push notification sent to ${tokens.length} admin(s)`);
+    } catch (e) {
+      console.error("Error querying admins or broadcasting push:", e);
+    }
     return;
   }
 
-  const message = {
-    notification: {
-      title: notification.title || "New Notification",
-      body: notification.body || "",
-    },
-    data: {  // ⬅️ Add this data object
-    bookingId: notification.bookingId || "",
-    type: notification.type || "",
-  },
-    token: fcmToken,
-  };
+  // Case 2: Single recipient (Customer or Service Provider)
+  try {
+    const userDoc = await admin.firestore()
+      .collection("users")
+      .doc(notification.recipientId)
+      .get();
 
-  await admin.messaging().send(message);
-  console.log("Notification sent successfully!");
+    const fcmToken = userDoc.data()?.fcmToken;
+
+    if (!fcmToken) {
+      console.log("⚠️ No FCM token found for user:", notification.recipientId);
+      return;
+    }
+
+    const message = {
+      notification: { title, body },
+      data: payloadData,
+      token: fcmToken,
+    };
+
+    await admin.messaging().send(message);
+    console.log(`✅ Push notification sent successfully to ${notification.recipientId}`);
+  } catch (err) {
+    console.error("Error sending push notification to user:", notification.recipientId, err);
+  }
 });
 
 // NEW: Auto-start bookings every 5 minutes
@@ -167,9 +214,9 @@ exports.razorpayWebhook = onRequest(async (req, res) => {
 
     const batch = db.batch();
     const bs = await db.collection("bookingServices").where("serviceProviderId", "==", userId).get();
-    bs.forEach((doc) => batch.update(doc.ref, {isActive: true}));
+    bs.forEach((doc) => batch.update(doc.ref, { isActive: true }));
     const sv = await db.collection("services").where("providerId", "==", userId).get();
-    sv.forEach((doc) => batch.update(doc.ref, {isActive: true}));
+    sv.forEach((doc) => batch.update(doc.ref, { isActive: true }));
     await batch.commit();
 
     console.log(`✅ Subscription activated for ${userId}`);
@@ -183,9 +230,9 @@ exports.razorpayWebhook = onRequest(async (req, res) => {
 
     const batch = db.batch();
     const bs = await db.collection("bookingServices").where("serviceProviderId", "==", userId).get();
-    bs.forEach((doc) => batch.update(doc.ref, {isActive: false}));
+    bs.forEach((doc) => batch.update(doc.ref, { isActive: false }));
     const sv = await db.collection("services").where("providerId", "==", userId).get();
-    sv.forEach((doc) => batch.update(doc.ref, {isActive: false}));
+    sv.forEach((doc) => batch.update(doc.ref, { isActive: false }));
     await batch.commit();
 
     console.log(`⛔ Subscription expired for ${userId}`);
@@ -223,10 +270,10 @@ exports.dailySubscriptionCheck = onSchedule(
       });
 
       const bs = await db.collection("bookingServices").where("serviceProviderId", "==", userDoc.id).get();
-      bs.forEach((doc) => batch.update(doc.ref, {isActive: false}));
+      bs.forEach((doc) => batch.update(doc.ref, { isActive: false }));
 
       const sv = await db.collection("services").where("providerId", "==", userDoc.id).get();
-      sv.forEach((doc) => batch.update(doc.ref, {isActive: false}));
+      sv.forEach((doc) => batch.update(doc.ref, { isActive: false }));
 
       await batch.commit();
       console.log(`⛔ Auto-expired subscription for ${userDoc.id}`);

@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:khujo_app/appconstants/appconstants.dart';
 import 'package:khujo_app/provider/user_provider.dart';
-import 'package:khujo_app/screens/login/send_otp_screen.dart';
+import 'package:khujo_app/screens/login/login_screen.dart';
 import 'package:khujo_app/screens/profile/profile_screen.dart';
 import 'package:khujo_app/service_provider/screens/booking_service/add_booking_service_screen.dart';
 import 'package:khujo_app/service_provider/screens/booking_service/booking_service_widget.dart';
@@ -185,9 +185,10 @@ class _DrawerWidget extends StatelessWidget {
                 final logOutProvider = ref.read(authRepositoryProvider);
                 await logOutProvider.signOut();
                 if (!context.mounted) return;
-                Navigator.pushReplacement(
+                Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (_) => SendOtpScreen()),
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
                 );
               } catch (e) {
                 debugPrint("Error during signout: ${e.toString()}");

@@ -19,3 +19,21 @@ final userDataProvider = StreamProvider.family<UserModel, String>((
   final repo = ref.watch(userRepositoryProvider);
   return repo.getUserDataById(userId);
 });
+
+// Admin: Stream of pending Service Providers
+final pendingServiceProvidersProvider = StreamProvider<List<UserModel>>((ref) {
+  final repo = ref.watch(userRepositoryProvider);
+  return repo.getPendingServiceProviders();
+});
+
+// Admin: Stream of all service providers
+final allServiceProvidersProvider = StreamProvider<List<UserModel>>((ref) {
+  final repo = ref.watch(userRepositoryProvider);
+  return repo.getAllServiceProviders();
+});
+
+// Admin: Stream of all users
+final allUsersProvider = StreamProvider.family<List<UserModel>, String?>((ref, filterType) {
+  final repo = ref.watch(userRepositoryProvider);
+  return repo.getAllUsers(filterType: filterType);
+});
